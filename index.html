@@ -28,7 +28,6 @@
     display: grid; place-items: center; padding: 24px;
   }
   .bg { position: fixed; inset: 0; z-index: -1; background-position: center; }
-  .has-bg:not(.light) .bg::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .38); }
   .has-bg .time { text-shadow: 0 2px 28px rgba(0, 0, 0, .35); }
 
   main { width: min(560px, 100%); text-align: center; }
@@ -140,7 +139,6 @@
   body:not(.has-bg) .time { text-shadow: 0 2px 30px rgba(0, 0, 0, .28); }
   @media (prefers-reduced-motion: reduce) { .bg.mesh::before { animation: none; } }
 
-  .has-bg.lite:not(.light) .bg::after { background: rgba(0, 0, 0, .2); }
   .lite .time, .lite .dots small { text-shadow: 0 2px 26px rgba(0, 0, 0, .7); }
 
   .light { --ink: #2b2622; --soft: rgba(60, 40, 20, .09); }
@@ -161,6 +159,10 @@
   .light .task { background: rgba(255, 250, 242, .62); border-color: rgba(43, 38, 34, .22); }
   .light .task::placeholder { color: rgba(43, 38, 34, .66); }
   .light .task:focus { background: rgba(255, 250, 242, .85); box-shadow: 0 0 0 3px rgba(43, 38, 34, .15); }
+
+  .has-bg:not(.light) .time { text-shadow: 0 2px 4px rgba(0, 0, 0, .45), 0 4px 32px rgba(0, 0, 0, .65); }
+  .has-bg:not(.light) .dots small, .has-bg:not(.light) .modes button:not([aria-pressed="true"]) { text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
+  .has-bg:not(.light) .modes, .has-bg:not(.light) .ghost { background: rgba(0, 0, 0, .32); }
 
   button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
