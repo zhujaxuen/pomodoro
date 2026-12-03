@@ -151,6 +151,17 @@
   .light input[type="url"], .light .cfg input { background: rgba(0, 0, 0, .07); }
   .light .x { color: #fff; }
 
+  .task {
+    padding: 14px 18px; font-size: 1.25rem; font-weight: 600; letter-spacing: .01em;
+    background: rgba(0, 0, 0, .34); border: 1px solid rgba(255, 255, 255, .2); border-radius: 14px;
+    -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  }
+  .task::placeholder { color: rgba(255, 246, 238, .82); font-weight: 500; }
+  .task:focus { background: rgba(0, 0, 0, .48); border-color: var(--ink); box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
+  .light .task { background: rgba(255, 250, 242, .62); border-color: rgba(43, 38, 34, .22); }
+  .light .task::placeholder { color: rgba(43, 38, 34, .66); }
+  .light .task:focus { background: rgba(255, 250, 242, .85); box-shadow: 0 0 0 3px rgba(43, 38, 34, .15); }
+
   button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -311,8 +322,8 @@
   const IMG = n => `url(fundos/${n}.svg) center/cover`;
   // [id, nome, css, tamanho, tom]  (tom "light" = texto escuro)
   const BG = [
-    ["shanghai1", "Shanghai: néon vermelho", "url(fundos/shanghai-1.jpg) center/cover", "cover", "lite", "fundos/mini/shanghai-1.jpg"],
-    ["shanghai2", "Shanghai: Snack Street", "url(fundos/shanghai-2.jpg) center/cover", "cover", "lite", "fundos/mini/shanghai-2.jpg"],
+    ["shanghai1", "Shanghai: rua de petiscos", "url(fundos/shanghai-1.jpg) center/cover", "cover", "lite", "fundos/mini/shanghai-1.jpg"],
+    ["shanghai2", "Shanghai: néon vermelho", "url(fundos/shanghai-2.jpg) center/cover", "cover", "lite", "fundos/mini/shanghai-2.jpg"],
     ["montanhas", "Montanhas na névoa", "url(fundos/montanhas.jpg) center/cover", "cover", "light", "fundos/mini/montanhas.jpg"],
     ["amanhecer", "Amanhecer", IMG("amanhecer"), "cover", "light"],
     ["lago", "Lago", IMG("lago"), "cover", "light"],
