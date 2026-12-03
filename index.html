@@ -151,11 +151,11 @@
 
   .task {
     padding: 14px 18px; font-size: 1.25rem; font-weight: 600; letter-spacing: .01em;
-    background: rgba(0, 0, 0, .34); border: 1px solid rgba(255, 255, 255, .2); border-radius: 14px;
-    -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+    background: rgba(0, 0, 0, .5); border: 1px solid rgba(255, 255, 255, .2); border-radius: 14px;
+    -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
   }
   .task::placeholder { color: rgba(255, 246, 238, .82); font-weight: 500; }
-  .task:focus { background: rgba(0, 0, 0, .48); border-color: var(--ink); box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
+  .task:focus { background: rgba(0, 0, 0, .62); border-color: var(--ink); box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
   .light .task { background: rgba(255, 250, 242, .62); border-color: rgba(43, 38, 34, .22); }
   .light .task::placeholder { color: rgba(43, 38, 34, .66); }
   .light .task:focus { background: rgba(255, 250, 242, .85); box-shadow: 0 0 0 3px rgba(43, 38, 34, .15); }
@@ -163,6 +163,16 @@
   .has-bg:not(.light) .time { text-shadow: 0 2px 4px rgba(0, 0, 0, .45), 0 4px 32px rgba(0, 0, 0, .65); }
   .has-bg:not(.light) .dots small, .has-bg:not(.light) .modes button:not([aria-pressed="true"]) { text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
   .has-bg:not(.light) .modes, .has-bg:not(.light) .ghost { background: rgba(0, 0, 0, .32); }
+
+  .has-bg .dots {
+    width: fit-content; margin: 0 auto; padding: 8px 18px; border-radius: 999px; background: rgba(0, 0, 0, .5);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+  .has-bg.light .dots { background: rgba(255, 250, 242, .62); }
+  .has-bg:not(.light) .bar { background: rgba(0, 0, 0, .4); }
+
+  .has-bg.light .modes, .has-bg.light .ghost { background: rgba(255, 250, 242, .62); }
+  .has-bg.light .time { text-shadow: 0 0 36px rgba(255, 250, 242, .9), 0 0 8px rgba(255, 250, 242, .6); }
 
   button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -324,9 +334,9 @@
   const IMG = n => `url(fundos/${n}.svg) center/cover`;
   // [id, nome, css, tamanho, tom]  (tom "light" = texto escuro)
   const BG = [
-    ["shanghai1", "Shanghai: rua de petiscos", "url(fundos/shanghai-1.jpg) center/cover", "cover", "lite", "fundos/mini/shanghai-1.jpg"],
-    ["shanghai2", "Shanghai: néon vermelho", "url(fundos/shanghai-2.jpg) center/cover", "cover", "lite", "fundos/mini/shanghai-2.jpg"],
-    ["montanhas", "Montanhas na névoa", "url(fundos/montanhas.jpg) center/cover", "cover", "light", "fundos/mini/montanhas.jpg"],
+    ["shanghai1", "Shanghai: rua de petiscos", "url(fundos/shanghai-1.jpg) center/cover", "cover", "lite"],
+    ["shanghai2", "Shanghai: néon vermelho", "url(fundos/shanghai-2.jpg) center/cover", "cover", "lite"],
+    ["montanhas", "Montanhas na névoa", "url(fundos/montanhas.jpg) center/cover", "cover", "light"],
     ["amanhecer", "Amanhecer", IMG("amanhecer"), "cover", "light"],
     ["lago", "Lago", IMG("lago"), "cover", "light"],
     ["noite", "Noite de lua", IMG("noite"), "cover", "dark"],
@@ -362,6 +372,12 @@
     else if (sel !== "d") { sel = DEFAULT; return renderBg(); }
     el.style.background = sel === "d" ? "" : v; el.style.backgroundSize = sel === "d" ? "" : size;
     el.classList.toggle("mesh", sel === "d");
+    const m = b && /url\(([^)]+\.(?:jpe?g|png))\)/i.exec(b[2]);
+    if (m) {
+      const t = new Image();
+      t.onload = () => { if (t.naturalWidth < 1500) note(`Atenção: ${m[1]} tem só ${t.naturalWidth} px de largura. Substitua pelo arquivo original (2000 px ou mais).`); };
+      t.src = m[1];
+    }
     document.body.classList.toggle("has-bg", sel !== "d");
     document.body.classList.toggle("light", tone === "light");
     document.body.classList.toggle("lite", tone === "lite");
