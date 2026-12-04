@@ -52,7 +52,7 @@ Quando o tempo acaba, o site toca um aviso, mostra uma notificação (se você p
 </div>
 
 ### Música e sons
-- **Já começa com lofi**: é só tocar em **Iniciar** e a música do [Lofi Girl](https://www.youtube.com/@LofiGirl) toca ao vivo. Há dois atalhos prontos, *Lofi: estudar* e *Lofi: relaxar*.
+- **Já começa com lofi**: é só tocar em **Iniciar** e a música do [Lofi Girl](https://www.youtube.com/@LofiGirl) toca ao vivo. Há três atalhos prontos: *Lofi: estudar*, *Lofi: relaxar* e *Lofi: Japão* (lofi japonês, combina com os fundos asiáticos). Se uma transmissão sair do ar, o site tenta outra sozinho.
 - **Som de chuva** gerado no próprio site, sem arquivo de áudio, com controle de volume. Dá para usar sozinho ou junto com o lofi.
 - Quer outra coisa? Cole o link de **qualquer vídeo ou playlist do YouTube** e o player aparece abaixo do timer.
 - Com **Tocar no foco e pausar com o timer** marcada, o som acompanha o seu ritmo: começa quando você inicia o foco e para quando você pausa ou entra na pausa.

@@ -262,6 +262,7 @@
         <div class="row" id="presets" role="group" aria-label="Músicas prontas">
           <button class="ghost" data-preset="estudar" aria-pressed="false">☕ Lofi: estudar</button>
           <button class="ghost" data-preset="relaxar" aria-pressed="false">🌙 Lofi: relaxar</button>
+          <button class="ghost" data-preset="japao" aria-pressed="false">🏯 Lofi: Japão</button>
         </div>
         <div class="row">
           <button class="ghost" id="rainbtn" aria-pressed="false">🌧 Som de chuva</button>
@@ -501,12 +502,18 @@
   };
 
   /* ---------- Música (YouTube) ---------- */
-  const PRESETS = { estudar: "https://www.youtube.com/watch?v=jfKfPfyJRdk", relaxar: "https://www.youtube.com/watch?v=rUxyKA_-grg" };
-  let yt = null, ytReady = false, pending = null, wantMusic = false, currentUrl = "";
+  const LOFIGIRL = "UCSJ4gkVC6NrvII8umztf0Ow";
+  // cada atalho tem alternativas: se uma transmissão sair do ar, o site tenta a próxima sozinho
+  const PRESETS = {
+    estudar: [{ v: "rFZHOHl-L8A" }, { channel: LOFIGIRL }],
+    relaxar: [{ v: "5yx6BWlEVcY" }, { channel: LOFIGIRL }],
+    japao: [{ v: "FrdjVhqSEv4" }, { v: "yAl0c_mWX20" }, { channel: LOFIGIRL }]
+  };
+  let yt = null, ytReady = false, pending = null, wantMusic = false, preset = "", presetI = 0;
   const ytnote = t => { $("ytnote").textContent = t; };
   const NOTE = 'A música e a chuva começam quando você toca em Iniciar. O player aparece abaixo do timer.';
   function markPresets() {
-    document.querySelectorAll("[data-preset]").forEach(b => b.setAttribute("aria-pressed", PRESETS[b.dataset.preset] === currentUrl));
+    document.querySelectorAll("[data-preset]").forEach(b => b.setAttribute("aria-pressed", b.dataset.preset === preset));
   }
 
   function parseYT(s) {
@@ -521,32 +528,46 @@
     return null;
   }
   window.onYouTubeIframeAPIReady = () => { ytReady = true; if (pending) mount(pending); };
-  function mount(p) {
-    if (yt && yt.destroy) yt.destroy();
-    $("ytwrap").innerHTML = '<div id="yt"></div>'; $("ytwrap").hidden = false;
-    const vars = { rel: 0, playsinline: 1 };
-    if (p.list) { vars.listType = "playlist"; vars.list = p.list; }
-    yt = new YT.Player("yt", {
-      width: "100%", height: "100%", videoId: p.v, playerVars: vars,
-      events: {
-        onReady: () => { if (wantMusic) try { yt.playVideo(); } catch {} },
-        onError: e => ytnote(e.data === 2 ? "Link inválido. Confira o endereço do vídeo."
-          : [100, 101, 150].includes(e.data) ? "Este vídeo não pode ser tocado aqui (removido ou sem permissão para incorporar). Escolha outro lofi ou cole outro link."
-          : "O YouTube não conseguiu tocar este vídeo. Tente outro link.")
-      }
-    });
+  function onYtError(e) {
+    const next = preset && PRESETS[preset][presetI + 1];
+    if (next) { presetI++; ytnote("Essa transmissão não está disponível. Tentando outra..."); return mount(next); }
+    ytnote(e.data === 2 ? "Link inválido. Confira o endereço do vídeo."
+      : [100, 101, 150].includes(e.data) ? "Este vídeo não pode ser tocado aqui (removido ou sem permissão para incorporar). Cole outro link do YouTube."
+      : "O YouTube não conseguiu tocar este vídeo. Tente outro link.");
   }
-  function loadMusic(url) {
-    const p = parseYT(url);
-    if (!p) return ytnote("Link inválido. Cole o endereço de um vídeo ou playlist do YouTube.");
-    store.set("pomo-music", url); ytnote(NOTE);
-    currentUrl = url.trim(); markPresets(); $("yturl").value = PRESETS.estudar === currentUrl || PRESETS.relaxar === currentUrl ? "" : url;
+  function mount(p) {
+    pending = p;
+    if (yt && yt.destroy) try { yt.destroy(); } catch {}
+    yt = null; $("ytwrap").hidden = false;
+    const events = { onReady: () => { if (wantMusic) try { yt.playVideo(); } catch {} }, onError: onYtError };
+    if (p.channel) {
+      // transmissão ao vivo de um canal: o YouTube escolhe a que estiver no ar
+      $("ytwrap").innerHTML = `<iframe id="yt" src="https://www.youtube.com/embed/live_stream?channel=${p.channel}&enablejsapi=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Player do YouTube"></iframe>`;
+      yt = new YT.Player("yt", { events });
+    } else {
+      $("ytwrap").innerHTML = '<div id="yt"></div>';
+      const vars = { rel: 0, playsinline: 1 };
+      if (p.list) { vars.listType = "playlist"; vars.list = p.list; }
+      yt = new YT.Player("yt", { width: "100%", height: "100%", videoId: p.v, playerVars: vars, events });
+    }
+  }
+  function boot(p) {
     pending = p;
     if (ytReady) mount(p);
     else if (!document.getElementById("yt-api")) {
       const s = document.createElement("script"); s.id = "yt-api"; s.src = "https://www.youtube.com/iframe_api";
       s.onerror = () => ytnote("Não foi possível carregar o YouTube. Verifique a conexão."); document.head.appendChild(s);
     }
+  }
+  function loadPreset(key) {
+    if (!PRESETS[key]) return;
+    preset = key; presetI = 0; store.set("pomo-music", "preset:" + key);
+    $("yturl").value = ""; ytnote(NOTE); markPresets(); boot(PRESETS[key][0]);
+  }
+  function loadMusic(url) {
+    const p = parseYT(url);
+    if (!p) return ytnote("Link inválido. Cole o endereço de um vídeo ou playlist do YouTube.");
+    preset = ""; presetI = 0; store.set("pomo-music", url); ytnote(NOTE); markPresets(); boot(p);
   }
   const musicPlay = () => {
     if (!$("sync").checked) return;
@@ -560,22 +581,24 @@
   $("ytload").onclick = () => loadMusic($("yturl").value);
   $("yturl").onkeydown = e => { if (e.key === "Enter") loadMusic($("yturl").value); };
   $("ytclear").onclick = () => {
-    if (yt && yt.destroy) yt.destroy(); yt = null; pending = null;
+    if (yt && yt.destroy) try { yt.destroy(); } catch {} yt = null; pending = null;
     $("ytwrap").innerHTML = ""; $("ytwrap").hidden = true; $("yturl").value = ""; store.set("pomo-music", "");
-    wantMusic = false; currentUrl = ""; markPresets(); ytnote(NOTE);
+    wantMusic = false; preset = ""; markPresets(); ytnote(NOTE);
   };
   $("presets").onclick = e => {
     const b = e.target.closest("[data-preset]"); if (!b) return;
-    loadMusic(PRESETS[b.dataset.preset]);
+    loadPreset(b.dataset.preset);
     if (running && mode === "focus") musicPlay();
   };
   $("sync").checked = store.get("pomo-sync", true);
   $("sync").onchange = e => store.set("pomo-sync", e.target.checked);
 
   // primeira visita: lofi por padrão (quem clicou em "Remover" fica sem música)
-  const savedMusic = store.get("pomo-music", null);
-  const startMusic = savedMusic === null ? PRESETS.estudar : savedMusic;
-  if (startMusic) loadMusic(startMusic);
+  let savedMusic = store.get("pomo-music", null);
+  if (typeof savedMusic === "string" && /jfKfPfyJRdk|rUxyKA_-grg/.test(savedMusic)) savedMusic = null; // links antigos que saíram do ar
+  if (savedMusic === null) loadPreset("estudar");
+  else if (savedMusic.startsWith("preset:")) loadPreset(savedMusic.slice(7));
+  else if (savedMusic) { $("yturl").value = savedMusic; loadMusic(savedMusic); }
   markPresets();
 
   /* ---------- Chuva (gerada no navegador, sem arquivo de áudio) ---------- */
