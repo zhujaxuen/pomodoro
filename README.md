@@ -36,7 +36,7 @@ O site cuida da contagem e troca de modo sozinho. Você só precisa apertar **In
 | Recomeçar o tempo | Botão **Reiniciar** |
 | Trocar de modo | **Foco**, **Pausa curta** ou **Pausa longa** no topo |
 | Anotar a tarefa | Campo "No que você vai trabalhar?" |
-| Mudar o fundo, a música ou os tempos | Botão **☰ Menu** (já vem aberto em telas grandes) |
+| Mudar o fundo, a música, a chuva ou os tempos | Botão **☰ Menu** (já vem aberto em telas grandes) |
 
 Quando o tempo acaba, o site toca um aviso, mostra uma notificação (se você permitir) e passa para o próximo modo. Depois de 4 focos seguidos, a pausa longa vem automaticamente.
 
@@ -51,9 +51,12 @@ Quando o tempo acaba, o site toca um aviso, mostra uma notificação (se você p
 <img src="docs/desktop.jpg" alt="Menu lateral aberto com a lista de fundos" width="820">
 </div>
 
-### Música
-- Cole o link de um **vídeo ou playlist do YouTube** em *Música do YouTube* e o player aparece abaixo do timer.
-- Com a opção **Tocar no foco e pausar com o timer** marcada, a música acompanha o seu ritmo: toca quando você começa a focar e para quando você pausa.
+### Música e sons
+- **Já começa com lofi**: é só tocar em **Iniciar** e a música do [Lofi Girl](https://www.youtube.com/@LofiGirl) toca ao vivo. Há dois atalhos prontos, *Lofi: estudar* e *Lofi: relaxar*.
+- **Som de chuva** gerado no próprio site, sem arquivo de áudio, com controle de volume. Dá para usar sozinho ou junto com o lofi.
+- Quer outra coisa? Cole o link de **qualquer vídeo ou playlist do YouTube** e o player aparece abaixo do timer.
+- Com **Tocar no foco e pausar com o timer** marcada, o som acompanha o seu ritmo: começa quando você inicia o foco e para quando você pausa ou entra na pausa.
+- Os navegadores não deixam sites tocarem som sozinhos. Por isso o som começa no primeiro toque em **Iniciar**, e não ao abrir a página.
 
 ### Seu jeito
 - **Tempos configuráveis** para foco, pausa curta e pausa longa.
@@ -78,7 +81,7 @@ Quando o tempo acaba, o site toca um aviso, mostra uma notificação (se você p
 
 ## Privacidade
 
-Tudo roda no seu navegador. Não há contas, cadastro, anúncios nem servidor guardando dados. Tarefa, tempos, contador e imagens enviadas ficam no armazenamento local do navegador, e quem abre o site em outro aparelho começa do zero. Só o player do YouTube se conecta ao YouTube.
+Tudo roda no seu navegador. Não há contas, cadastro, anúncios nem servidor guardando dados. Tarefa, tempos, contador e imagens enviadas ficam no armazenamento local do navegador, e quem abre o site em outro aparelho começa do zero. Só o player do YouTube se conecta ao YouTube. A chuva é gerada no seu aparelho e não baixa nada.
 
 ## Rodar no seu computador
 

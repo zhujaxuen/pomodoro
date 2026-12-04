@@ -230,6 +230,11 @@
     .task { margin: 14px 0 10px; }
   }
 
+  body .row .ghost[aria-pressed="true"] { background: #fff6ee; color: #2a1410; }
+  body.light .row .ghost[aria-pressed="true"] { background: #2b2622; color: #fff6ee; }
+  #presets .ghost, #rainbtn { padding: 10px 13px; font-size: .9rem; }
+  input[type="range"] { accent-color: var(--ink); width: 110px; vertical-align: middle; }
+
   button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -252,15 +257,23 @@
     </details>
 
     <details>
-      <summary>Música do YouTube</summary>
+      <summary>Música e sons</summary>
       <div class="body">
+        <div class="row" id="presets" role="group" aria-label="Músicas prontas">
+          <button class="ghost" data-preset="estudar" aria-pressed="false">☕ Lofi: estudar</button>
+          <button class="ghost" data-preset="relaxar" aria-pressed="false">🌙 Lofi: relaxar</button>
+        </div>
         <div class="row">
-          <input id="yturl" type="url" placeholder="Cole o link de um vídeo ou playlist" aria-label="Link do YouTube">
+          <button class="ghost" id="rainbtn" aria-pressed="false">🌧 Som de chuva</button>
+          <label class="check">Volume <input id="rainvol" type="range" min="0" max="100" value="60" aria-label="Volume da chuva"></label>
+        </div>
+        <div class="row">
+          <input id="yturl" type="url" placeholder="Ou cole um link do YouTube" aria-label="Link do YouTube">
           <button class="ghost" id="ytload">Carregar</button>
           <button class="ghost" id="ytclear">Remover</button>
         </div>
         <label class="check"><input id="sync" type="checkbox" checked> Tocar no foco e pausar com o timer</label>
-        <p class="hint" id="ytnote">O player aparece abaixo do timer. Também dá para dar play nele direto.</p>
+        <p class="hint" id="ytnote">A música e a chuva começam quando você toca em Iniciar. O player aparece abaixo do timer.</p>
       </div>
     </details>
 
@@ -352,10 +365,10 @@
     if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
     running = true; endAt = Date.now() + remaining * 1000;
     tick = setInterval(update, 250); render();
-    if (mode === "focus") musicPlay();
+    if (mode === "focus") { musicPlay(); window.rainFollow && window.rainFollow(true); }
     keepAwake(true);
   }
-  function stop() { running = false; clearInterval(tick); render(); musicPause(); keepAwake(false); }
+  function stop() { running = false; clearInterval(tick); render(); musicPause(); window.rainFollow && window.rainFollow(false); keepAwake(false); }
 
   function update() {
     remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
@@ -488,8 +501,13 @@
   };
 
   /* ---------- Música (YouTube) ---------- */
-  let yt = null, ytReady = false, pending = null;
+  const PRESETS = { estudar: "https://www.youtube.com/watch?v=jfKfPfyJRdk", relaxar: "https://www.youtube.com/watch?v=rUxyKA_-grg" };
+  let yt = null, ytReady = false, pending = null, wantMusic = false, currentUrl = "";
   const ytnote = t => { $("ytnote").textContent = t; };
+  const NOTE = 'A música e a chuva começam quando você toca em Iniciar. O player aparece abaixo do timer.';
+  function markPresets() {
+    document.querySelectorAll("[data-preset]").forEach(b => b.setAttribute("aria-pressed", PRESETS[b.dataset.preset] === currentUrl));
+  }
 
   function parseYT(s) {
     try {
@@ -508,12 +526,21 @@
     $("ytwrap").innerHTML = '<div id="yt"></div>'; $("ytwrap").hidden = false;
     const vars = { rel: 0, playsinline: 1 };
     if (p.list) { vars.listType = "playlist"; vars.list = p.list; }
-    yt = new YT.Player("yt", { width: "100%", height: "100%", videoId: p.v, playerVars: vars });
+    yt = new YT.Player("yt", {
+      width: "100%", height: "100%", videoId: p.v, playerVars: vars,
+      events: {
+        onReady: () => { if (wantMusic) try { yt.playVideo(); } catch {} },
+        onError: e => ytnote(e.data === 2 ? "Link inválido. Confira o endereço do vídeo."
+          : [100, 101, 150].includes(e.data) ? "Este vídeo não pode ser tocado aqui (removido ou sem permissão para incorporar). Escolha outro lofi ou cole outro link."
+          : "O YouTube não conseguiu tocar este vídeo. Tente outro link.")
+      }
+    });
   }
   function loadMusic(url) {
     const p = parseYT(url);
     if (!p) return ytnote("Link inválido. Cole o endereço de um vídeo ou playlist do YouTube.");
-    store.set("pomo-music", url); ytnote("O player aparece abaixo do timer. Também dá para dar play nele direto.");
+    store.set("pomo-music", url); ytnote(NOTE);
+    currentUrl = url.trim(); markPresets(); $("yturl").value = PRESETS.estudar === currentUrl || PRESETS.relaxar === currentUrl ? "" : url;
     pending = p;
     if (ytReady) mount(p);
     else if (!document.getElementById("yt-api")) {
@@ -521,20 +548,93 @@
       s.onerror = () => ytnote("Não foi possível carregar o YouTube. Verifique a conexão."); document.head.appendChild(s);
     }
   }
-  const musicPlay = () => { if ($("sync").checked && yt && yt.playVideo) try { yt.playVideo(); } catch {} };
-  const musicPause = () => { if ($("sync").checked && yt && yt.pauseVideo) try { yt.pauseVideo(); } catch {} };
+  const musicPlay = () => {
+    if (!$("sync").checked) return;
+    wantMusic = true; if (yt && yt.playVideo) try { yt.playVideo(); } catch {}
+  };
+  const musicPause = () => {
+    if (!$("sync").checked) return;
+    wantMusic = false; if (yt && yt.pauseVideo) try { yt.pauseVideo(); } catch {}
+  };
 
   $("ytload").onclick = () => loadMusic($("yturl").value);
   $("yturl").onkeydown = e => { if (e.key === "Enter") loadMusic($("yturl").value); };
   $("ytclear").onclick = () => {
     if (yt && yt.destroy) yt.destroy(); yt = null; pending = null;
     $("ytwrap").innerHTML = ""; $("ytwrap").hidden = true; $("yturl").value = ""; store.set("pomo-music", "");
+    wantMusic = false; currentUrl = ""; markPresets(); ytnote(NOTE);
+  };
+  $("presets").onclick = e => {
+    const b = e.target.closest("[data-preset]"); if (!b) return;
+    loadMusic(PRESETS[b.dataset.preset]);
+    if (running && mode === "focus") musicPlay();
   };
   $("sync").checked = store.get("pomo-sync", true);
   $("sync").onchange = e => store.set("pomo-sync", e.target.checked);
 
-  const savedMusic = store.get("pomo-music", "");
-  if (savedMusic) { $("yturl").value = savedMusic; loadMusic(savedMusic); }
+  // primeira visita: lofi por padrão (quem clicou em "Remover" fica sem música)
+  const savedMusic = store.get("pomo-music", null);
+  const startMusic = savedMusic === null ? PRESETS.estudar : savedMusic;
+  if (startMusic) loadMusic(startMusic);
+  markPresets();
+
+  /* ---------- Chuva (gerada no navegador, sem arquivo de áudio) ---------- */
+  let rain = null, rainWanted = store.get("pomo-rain", false), rainTimer = 0, rainOff = 0;
+  const vol = () => Math.pow($("rainvol").value / 100, 1.3) * 0.8;
+  function noise(ctx, brown) {
+    const n = ctx.sampleRate * 4, buf = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c); let last = 0;
+      for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+    }
+    return buf;
+  }
+  function rainBuild() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    const ctx = new AC(), master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    const layer = (brown, type, freq, q, gain) => {
+      const src = ctx.createBufferSource(); src.buffer = noise(ctx, brown); src.loop = true;
+      const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+      const g = ctx.createGain(); g.gain.value = gain; src.connect(f); f.connect(g); g.connect(master); src.start(); return g;
+    };
+    layer(true, "lowpass", 800, .5, 1.0);      // corpo grave da chuva
+    layer(false, "bandpass", 1500, .5, .10);   // chiado médio
+    layer(false, "highpass", 4500, .6, .05);   // brilho das gotas
+    return { ctx, master, drop: noise(ctx, false) };
+  }
+  function rainDrops() {
+    if (!rain) return;
+    const { ctx } = rain, src = ctx.createBufferSource(); src.buffer = rain.drop;
+    const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800 + Math.random() * 4500; f.Q.value = 6;
+    const g = ctx.createGain(), t = ctx.currentTime, a = 0.05 + Math.random() * 0.18;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .003); g.gain.exponentialRampToValueAtTime(.0005, t + .06);
+    src.connect(f); f.connect(g);
+    if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.random() * 2 - 1; g.connect(p); p.connect(rain.master); } else g.connect(rain.master);
+    src.start(t, Math.random() * 3, .07);
+    rainTimer = setTimeout(rainDrops, 25 + Math.random() * 90);
+  }
+  function rainPlay() {
+    if (!rain) rain = rainBuild(); if (!rain) return;
+    clearTimeout(rainOff); clearTimeout(rainTimer);
+    rain.ctx.resume(); rain.master.gain.setTargetAtTime(vol(), rain.ctx.currentTime, .5); rainDrops();
+  }
+  function rainStop() {
+    if (!rain) return;
+    clearTimeout(rainTimer); rain.master.gain.setTargetAtTime(0, rain.ctx.currentTime, .3);
+    rainOff = setTimeout(() => { try { rain.ctx.suspend(); } catch {} }, 1800);
+  }
+  window.rainFollow = on => { if (rainWanted && $("sync").checked) on ? rainPlay() : rainStop(); };
+  const rainMark = () => $("rainbtn").setAttribute("aria-pressed", rainWanted);
+  $("rainbtn").onclick = () => {
+    rainWanted = !rainWanted; store.set("pomo-rain", rainWanted); rainMark();
+    rainWanted ? rainPlay() : rainStop();
+  };
+  $("rainvol").value = store.get("pomo-rainvol", 60);
+  $("rainvol").oninput = e => {
+    store.set("pomo-rainvol", +e.target.value);
+    if (rain && rainWanted) rain.master.gain.setTargetAtTime(vol(), rain.ctx.currentTime, .08);
+  };
+  rainMark();
 
   /* ---------- Menu lateral ---------- */
   const setSide = open => {
