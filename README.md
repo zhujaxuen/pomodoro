@@ -15,6 +15,8 @@ Timer Pomodoro em um único arquivo HTML: foco, pausa curta e pausa longa.
 - Opção de tocar a música no foco e pausar junto com o timer
 - Contador diário, tarefa atual e configurações salvos no navegador
 - Aviso sonoro e notificação ao fim de cada ciclo
+- Funciona no celular (layout adaptado, menu que fecha ao tocar fora, tela acesa durante o timer)
+- Ícone do site, instalável na tela inicial e prévia ao compartilhar o link (WhatsApp, redes)
 - Atalho: barra de espaço inicia e pausa
 
 ## Como usar localmente
